@@ -1,0 +1,2 @@
+# Citation offsets are character offsets into LF-normalised text; keep sources LF everywhere.
+* text=auto eol=lf
