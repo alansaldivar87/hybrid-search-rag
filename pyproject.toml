@@ -1,0 +1,65 @@
+[project]
+name = "hybrid-rag"
+version = "0.1.0"
+description = "Hybrid-search RAG service with validated citations and explicit abstention"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "chromadb==1.5.9",
+    "fastapi==0.165.2",
+    "fastembed==0.9.1",
+    "httpx==0.29.0",
+    "numpy==2.5.5",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "uvicorn==0.55.0",
+]
+
+[project.scripts]
+rag = "hybrid_rag.cli:main"
+
+[project.optional-dependencies]
+openai = [
+    "openai==3.65.0",
+]
+anthropic = [
+    "anthropic==2.17.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hybrid_rag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "C4", "RUF", "PL"]
+ignore = ["PLR2004", "PLR0913"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["fastembed.*", "chromadb.*", "openai.*", "anthropic.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["models: needs local embedding/reranker models (downloads on first run)"]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
